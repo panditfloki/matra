@@ -18,13 +18,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/panditfloki/matra/releases/download/v1.9.0-beta.6/Matra-1.9.0-beta.6-macOS-universal.dmg"><img src="docs/readme/download-mac.svg" width="294" height="76" alt="Download Mātrā for Mac, Apple Silicon and Intel, version 1.9.0 Beta 6"></a>
+  <a href="https://github.com/panditfloki/matra/releases/download/v1.9.1/Matra-1.9.1-macOS-universal.dmg"><img src="docs/readme/download-mac.svg" width="294" height="76" alt="Download Mātrā for Mac, Apple Silicon and Intel, version 1.9.1"></a>
   &nbsp;
   <a href="https://github.com/panditfloki/matra/releases/download/v1.8.6/Matra-Setup.exe"><img src="docs/readme/download-windows.svg" width="294" height="76" alt="Download Mātrā for Windows x64, version 1.8.6 Stable"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/panditfloki/matra/releases/tag/v1.9.0-beta.6">Mac release notes</a> ·
+  <a href="https://github.com/panditfloki/matra/releases/tag/v1.9.1">Mac release notes</a> ·
   <a href="https://github.com/panditfloki/matra/releases/tag/v1.8.6">Windows release notes</a> ·
   <a href="#install">Installation</a> ·
   <a href="LICENSE">MIT licence</a>
@@ -66,7 +66,7 @@ Working across AI tools means keeping track of several allowances and reset wind
 
 ## How it works
 
-1. **Install your platform's build.** Windows stable and the Mac beta have separate downloads below.
+1. **Install your platform's build.** Windows stable and the Mac release have separate downloads below.
 2. **Choose your sources in Settings.** Reuse supported local sign-ins, or connect the integrations that need their own credentials. Enable the tools you use.
 3. **Keep the meter nearby.** Glance at the rings, then hover over a provider for detail. Adjust the layout and appearance to suit your screen.
 
@@ -74,7 +74,7 @@ Mātrā displays what a provider makes available to your account. Fields can dif
 
 ## Your tools, one meter
 
-These integrations are included in the published **Windows 1.8.6** app. The Mac beta has additional source options; a source listed in Settings does not guarantee every metric is available.
+These integrations are included in the published **Windows 1.8.6** app. The Mac release has additional source options; a source listed in Settings does not guarantee every metric is available.
 
 | Source | What you can see |
 | --- | --- |
@@ -121,18 +121,18 @@ Watch and Critical thresholds are adjustable. Red takes priority from 90%. Windo
 
 | | macOS | Windows |
 | --- | --- | --- |
-| **Version** | **1.9.0 Beta 6**, build 1906 | **1.8.6 Stable** |
+| **Version** | **1.9.1**, build 1910 | **1.8.6 Stable** |
 | **Platform** | Universal: Apple Silicon and Intel · macOS 15+ | Windows x64 |
-| **Package** | [Download DMG](https://github.com/panditfloki/matra/releases/download/v1.9.0-beta.6/Matra-1.9.0-beta.6-macOS-universal.dmg) | [Download Setup.exe](https://github.com/panditfloki/matra/releases/download/v1.8.6/Matra-Setup.exe) |
-| **Integrity** | [SHA256SUMS.txt](https://github.com/panditfloki/matra/releases/download/v1.9.0-beta.6/SHA256SUMS.txt) | [SHA256SUMS.txt](https://github.com/panditfloki/matra/releases/download/v1.8.6/SHA256SUMS.txt) |
+| **Package** | [Download DMG](https://github.com/panditfloki/matra/releases/download/v1.9.1/Matra-1.9.1-macOS-universal.dmg) | [Download Setup.exe](https://github.com/panditfloki/matra/releases/download/v1.8.6/Matra-Setup.exe) |
+| **Integrity** | [SHA256SUMS.txt](https://github.com/panditfloki/matra/releases/download/v1.9.1/SHA256SUMS.txt) | [SHA256SUMS.txt](https://github.com/panditfloki/matra/releases/download/v1.8.6/SHA256SUMS.txt) |
 | **Signing** | Ad-hoc signed; not Apple notarized | Not publisher-signed |
 | **Updates** | Check for updates from build 1904 onward; one manual replacement for older builds | Run the newer installer |
 
-Download versions checked on **2 November 2026**. Mac and Windows are released separately; Mac screenshots do not establish Windows feature parity. Windows 1.9 remains a [separate preview](https://github.com/panditfloki/matra/releases/tag/v1.9.0-beta.1); 1.8.6 is the stable Windows download.
+Download versions checked on **31 December 2026**. Mac and Windows are released separately; Mac screenshots do not establish Windows feature parity. Windows 1.9 remains a [separate preview](https://github.com/panditfloki/matra/releases/tag/v1.9.0-beta.1); 1.8.6 is the stable Windows download.
 
 ### In the current releases
 
-**Mac Beta 6:** corrects Grok Bot account matching and adds support for Cursor's protected credentials. When needed, choose **Settings → AI sources → Cursor → Allow access…** to request access. It retains the Claude weekly-only reading, hover-only drag handle and earlier updater corrections. [Mac release notes](https://github.com/panditfloki/matra/releases/tag/v1.9.0-beta.6).
+**Mac 1.9.1** reads the shared weekly Grok allowance from Grok CLI 2.x and the default Antigravity profile’s five-hour and weekly limits from its CLI. In **Settings → AI Sources**, use Grok Build for a shared plan. [Mac release notes](https://github.com/panditfloki/matra/releases/tag/v1.9.1).
 
 **Windows 1.8.6:** the notch keeps its topmost position while preserving focus; settings and drag controls reveal below the capsule; dated Claude readings stay visible when the first refresh is rate-limited. Codex statistics, reset credits and the 30-day graph are retained. [Windows release notes](https://github.com/panditfloki/matra/releases/tag/v1.8.6).
 
@@ -140,11 +140,11 @@ Download versions checked on **2 November 2026**. Mac and Windows are released s
 
 ### Mac
 
-1. Download the **DMG** and its **SHA256SUMS.txt** from the [Mac beta release](https://github.com/panditfloki/matra/releases/tag/v1.9.0-beta.6).
+1. Download the **DMG** and its **SHA256SUMS.txt** from the [Mac release](https://github.com/panditfloki/matra/releases/tag/v1.9.1).
 2. Quit Mātrā, open the DMG and drag **Matra.app** into **Applications**.
 3. Eject the disk image and launch Mātrā from Applications.
 
-The universal beta contains Apple Silicon and Intel code and requires macOS 15 or later. It is ad-hoc signed; Developer ID signing and Apple notarization remain pending. If macOS blocks it, stop and review the warning with protections enabled.
+The universal DMG contains Apple Silicon and Intel code and requires macOS 15 or later. It is ad-hoc signed; Developer ID signing and Apple notarization remain pending. If macOS blocks it, stop and review the warning with protections enabled.
 
 Existing preferences and provider sign-ins are retained when replacing the app. **Builds 1904 and newer can use Check for updates** through the published signed feed. **Earlier builds need one manual replacement with this DMG** because their installed updater cannot complete the recovery. Use **Settings → View releases on GitHub** or the download above. See the [Mac installation and update guide](native/macos/INSTALL-MAC.md).
 
@@ -154,7 +154,7 @@ Feed, package and signature checks have passed. A complete installed update/rela
 <summary><strong>Check the Mac download</strong></summary>
 
 ```sh
-shasum -a 256 ~/Downloads/Matra-1.9.0-beta.6-macOS-universal.dmg
+shasum -a 256 ~/Downloads/Matra-1.9.1-macOS-universal.dmg
 ```
 
 Compare the result with the checksum supplied in the same release. A matching hash checks file integrity; it does not establish Apple notarization.
@@ -200,7 +200,7 @@ The desktop apps have separate native implementations. The older Electron experi
 | **macOS** | Swift / AppKit | [Mac build notes and pinned dependencies](native/macos/README.md) |
 | **Windows** | Rust / Tauri 2 / WebView2 | [Native build notes](native/README.md) · [Windows CI](.github/workflows/windows.yml) |
 
-Use the source tag for the release you want to reproduce: [Mac Beta 6](https://github.com/panditfloki/matra/tree/v1.9.0-beta.6) or [Windows 1.8.6](https://github.com/panditfloki/matra/tree/v1.8.6). The Mac beta source is on its release tag; `main` carries the current documentation and update feed alongside an older application baseline.
+Use the source tag for the release you want to reproduce: [Mac 1.9.1](https://github.com/panditfloki/matra/tree/v1.9.1) or [Windows 1.8.6](https://github.com/panditfloki/matra/tree/v1.8.6). The Mac release source is on its release tag; `main` carries the current documentation and update feed alongside an older application baseline.
 
 <details>
 <summary><strong>Build commands</strong></summary>

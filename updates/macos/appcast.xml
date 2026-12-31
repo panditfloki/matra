@@ -7,18 +7,18 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <description>Mātrā Mac updates</description>
     <language>en</language>
     <item>
-      <title>Mātrā 1.9.0 Beta 6 — Grok Bot and Cursor accounts</title>
-      <link>https://github.com/panditfloki/matra/releases/tag/v1.9.0-beta.6</link>
-      <pubDate>Sun, 01 Nov 2026 11:23:57 +0000</pubDate>
-      <sparkle:version>1906</sparkle:version>
-      <sparkle:shortVersionString>1.9.0 Beta 6</sparkle:shortVersionString>
+      <title>Mātrā 1.9.1 for Mac</title>
+      <link>https://github.com/panditfloki/matra/releases/tag/v1.9.1</link>
+      <pubDate>Thu, 31 Dec 2026 16:16:59 +0000</pubDate>
+      <sparkle:version>1910</sparkle:version>
+      <sparkle:shortVersionString>1.9.1</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
       <sparkle:informationalUpdate><sparkle:belowVersion>1904</sparkle:belowVersion></sparkle:informationalUpdate>
-      <description><![CDATA[<p>Fixes Grok Bot account matching and adds support for Cursor's protected login storage. If needed, choose Settings → AI sources → Cursor → Allow access… and allow the requested Keychain access.</p><p>Builds 1904 and later can update normally. Earlier builds require one manual replacement via View releases on GitHub in Settings.</p><p>Universal Apple Silicon and Intel beta; ad-hoc signed and not notarized.</p>]]></description>
-      <enclosure url="https://github.com/panditfloki/matra/releases/download/v1.9.0-beta.6/Matra-1.9.0-beta.6-macOS-universal.dmg" sparkle:edSignature="f8S42eS8AI8KGC+yb4SV3EewiJG1ctfOc6tv6cFCo0NS45Ce7/E3H1NfnKB02HsCKkbfkvxvUlnDBcxJI1U1Bg==" length="16389424" type="application/octet-stream"></enclosure>
+      <description><![CDATA[<p>Grok Build now reads shared weekly usage from Grok CLI 2.x. Antigravity shows five-hour and weekly usage for the default CLI profile.</p><p>Choose the providers in Settings → AI Sources. For a shared Grok plan, enable Grok Build once.</p><p>Universal Mac build. Ad hoc signed without Apple notarization. Builds before 1904 need one manual install from GitHub.</p>]]></description>
+      <enclosure url="https://github.com/panditfloki/matra/releases/download/v1.9.1/Matra-1.9.1-macOS-universal.dmg" sparkle:edSignature="a0IRPHf4HOkccS7VY3fH1nEjNKGArzx0MkU7657ycJRFk/ZZDEA1mz7aa4WTO8iu49SEiKwKRR7OYQV1uy+ZAg==" length="19253142" type="application/octet-stream"></enclosure>
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: w5vFlgm74G5VNJ5VeGnyNPIg7gVbWIFwO3SuLeRk632UlTPs6mxHha/NfWtjSgr5HWOEfjZ7ABRIpG4IJm81CQ==
-length: 1900
+edSignature: xHBObLShQaVmdTzNJRnvvOpItvZb+bXcpK5OkuWkOadDMwTiNcvSeeQN2YUpN9sCEA+S3/s1BoHpSrlGS/bhAw==
+length: 1786
 -->

@@ -1,20 +1,20 @@
-# Install or update Mātrā 1.9.0 Beta 6 for Mac
+# Install or update Mātrā 1.9.1 for Mac
 
-Build **1906**. The universal DMG contains Apple Silicon and Intel code and
+Build **1910**. The universal DMG contains Apple Silicon and Intel code and
 requires macOS 15 or later. Native glass needs macOS 26; earlier systems use
 the solid fallback.
 
 ## First installation or recovery from a build below 1904
 
-1. Download `Matra-1.9.0-beta.6-macOS-universal.dmg` and `SHA256SUMS.txt` from the
-   [Beta 6 release](https://github.com/panditfloki/matra/releases/tag/v1.9.0-beta.6).
+1. Download `Matra-1.9.1-macOS-universal.dmg` and `SHA256SUMS.txt` from the
+   [1.9.1 release](https://github.com/panditfloki/matra/releases/tag/v1.9.1).
 2. Verify the DMG against the checksum, then quit Mātrā from its menu or Settings.
 3. Open the DMG and drag Matra.app onto Applications. Choose Replace if an older
    copy exists.
 4. Eject the disk image. Launch Mātrā from Applications, not from the disk image.
 
 ```sh
-shasum -a 256 ~/Downloads/Matra-1.9.0-beta.6-macOS-universal.dmg
+shasum -a 256 ~/Downloads/Matra-1.9.1-macOS-universal.dmg
 ```
 
 Existing preferences, usage data and provider sign-ins are retained. Existing
@@ -27,25 +27,20 @@ trying the old updater does not repair it.
 
 ## Updates from build 1904 onward
 
-Use **Check for updates**. The published signed feed offers Beta 6 to eligible
-older builds. Downloading a GitHub release and publishing an update feed are
-separate steps; both exist for this release. See [Mac update delivery](../../updates/macos/README.md).
+Choose **Check for updates** in the regular Mātrā app. The separate Development
+app has its own settings and does not receive these updates.
 
-Beta 6 retains the earlier launch/updater corrections and Claude weekly-only
-readings. It fixes Grok Bot account matching and adds Cursor protected-credential
-support. If Cursor needs permission, choose
-**Settings → AI sources → Cursor → Allow access…**.
+## Live usage
 
-## What has been verified
+Enable **Grok Build** in Settings → AI Sources after signing in with Grok CLI 2.x.
+For a shared plan, the weekly figure already includes Grok and Grok Bot.
+Enable **Antigravity** for the default signed-in CLI profile. Choose **Display →
+Show remaining instead of used** to see how much is left.
 
-The final package passed ARM and Rosetta launch checks, and its public download,
-checksum, signed feed and archive signatures were checked. A complete installed
-update/relaunch and live Cursor access after granting permission remain to be
-confirmed. Rosetta testing is not physical Intel Mac acceptance.
+## Signing
 
-The beta is ad-hoc signed and not Apple-notarized. Developer ID signing and
-notarization are still pending. If macOS blocks it, review the warning with
-protections enabled. A matching checksum or signed feed does not establish
-Apple notarization.
+This build is ad-hoc signed and has no Apple notarization. If macOS blocks
+the app, review the warning with protections enabled. Verify the checksum
+against the release and get updates through the signed feed.
 
 © 2026 dydxfx · https://dydxfx.com
