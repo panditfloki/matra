@@ -1,19 +1,8 @@
 import Foundation
 import SQLite3
 import os
-/// Gemini, as Antigravity sees it.
-///
-/// **What this can and cannot report, and why.** Antigravity talks to Google's
-/// Cloud Code backend, and the only call that describes the account is
-/// `:loadCodeAssist`. It answers with tiers — which plan you are on and which
-/// you are not eligible for — and no numbers: no used, no limit, no reset. A
-/// packet capture of a signed-in install showed exactly two RPCs, and neither
-/// carries a quota.
-///
-/// So this provider reports the account honestly and says there is nothing
-/// metered, rather than inventing a ring. That is the same answer Cursor's free
-/// plan gets, and for the same reason: a confident 0% is worse than an admitted
-/// blank, especially in something people pay for.
+/// The default profile can use agy's own quota command. A named profile
+/// always uses its own credentials and activity directories.
 actor AntigravityProvider: UsageProvider {
     nonisolated let profile: AntigravityProfile
     nonisolated let id: String
@@ -52,9 +41,14 @@ actor AntigravityProvider: UsageProvider {
     /// would otherwise go uncovered.
     private let localQuotaOverride: (@Sendable () async -> [LimitWindow]?)?
 
+    private let cliUsage: QuotaCLI.Reader
+    private var hasCLIReading = false
+
     init(profile: AntigravityProfile = .default(),
          session: URLSession = .shared,
-         localQuota: (@Sendable () async -> [LimitWindow]?)? = nil) {
+         localQuota: (@Sendable () async -> [LimitWindow]?)? = nil,
+         cliUsage: @escaping QuotaCLI.Reader = { try await QuotaCLI.agy.read() }) {
+        self.cliUsage = cliUsage
         self.profile = profile
         self.id = profile.id
         self.displayName = profile.displayName
@@ -66,7 +60,10 @@ actor AntigravityProvider: UsageProvider {
     }
 
     nonisolated var signInRoute: SignInRoute {
-        profile.signInRoute
+        if profile.slug == nil, QuotaCLI.agy.executable != nil {
+            return .command("agy login", name: "Antigravity CLI", install: URL(string: "https://antigravity.google"))
+        }
+        return profile.signInRoute
     }
 
     /// Reached only from "Allow access…", so it may let the next read prompt.
@@ -101,8 +98,27 @@ actor AntigravityProvider: UsageProvider {
     }
 
     func fetchSnapshot() async throws -> ProviderSnapshot {
-        // Antigravity's own language server first, before anything is asked of
-        // the keychain. It already holds the credential and the client identity
+        // Do not mix the CLI account with a second account from the IDE.
+        // A first-time failure can still be an IDE-only installation.
+        var cliError: Error?
+        if profile.slug == nil, localQuotaOverride == nil {
+            do {
+                if let data = try await cliUsage() {
+                    let windows = try AntigravityQuotaParser.cliWindows(data)
+                    var snapshot = officialSnapshot(windows)
+                    snapshot.readingAccount = ProviderAccount(label: nil, plan: nil,
+                        source: "Antigravity CLI", manageURL: URL(string: "https://antigravity.google"))
+                    hasCLIReading = true
+                    return snapshot
+                }
+            } catch {
+                if hasCLIReading || Task.isCancelled { throw error }
+                cliError = error
+            }
+        }
+
+        // Try the language server before asking the keychain for anything.
+        // It already holds the credential and the client identity
         // Google insists on, and answers with the same figure Antigravity's own
         // panel shows — so where it is running, the token is not needed at all.
         //
@@ -205,6 +221,8 @@ actor AntigravityProvider: UsageProvider {
         }
 
         if everBridged { throw UsageProviderError.credentialExpired }
+        // A failing usage command is not evidence of zero activity.
+        if let cliError { throw cliError }
 
         // 5. Final fallback: request count activity from transcripts
         let roots = profile.slug == nil ? AntigravityActivity.transcriptRoots : [profile.brainDirectory]

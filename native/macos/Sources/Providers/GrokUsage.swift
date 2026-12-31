@@ -21,6 +21,46 @@ import Foundation
 /// charged. Showing one would mean guessing at a fact this endpoint does not
 /// state.
 enum GrokUsage {
+    /// The unified CLI reports percentages already used. Session token totals
+    /// and pay-as-you-go spend describe different things.
+    struct Plan: Decodable {
+        let status: String
+        let plan: String?
+        let period: String?
+        let usedPercent: Double?
+        let resetsAt: String?
+
+        static func parse(_ data: Data) throws -> Plan {
+            guard let result = try? JSONDecoder().decode(Plan.self, from: data)
+            else { throw UsageProviderError.apiError(L10n.t("Grok Build did not return plan usage")) }
+            if ["not_signed_in", "unauthenticated", "signed_out"].contains(result.status) {
+                throw UsageProviderError.needsAuth
+            }
+            guard result.status == "ok", let used = result.usedPercent, (0...100).contains(used)
+            else { throw UsageProviderError.apiError(L10n.t("Grok Build did not return plan usage")) }
+            return result
+        }
+
+        var isWeekly: Bool { period?.lowercased() == "weekly" }
+
+        private var windowLabel: String {
+            guard isWeekly else { return L10n.t("Grok Build") }
+            // The X Subscription reports the workspace total across products.
+            // A legacy plan or unknown tier need not follow the same rules.
+            switch plan?.lowercased() {
+            case "premium", "super", "ultra": return L10n.t("Shared weekly limit")
+            default: return L10n.t("Weekly limit")
+            }
+        }
+
+        var window: LimitWindow {
+            LimitWindow(id: "credits", label: windowLabel,
+                        usedFraction: usedPercent.map { $0 / 100 },
+                        resetsAt: GrokCredentials.date(resetsAt),
+                        duration: isWeekly ? 7 * 86400 : nil)
+        }
+    }
+
     static func windows(creditsJSON: String) throws -> [LimitWindow] {
         guard let credits = object(creditsJSON)?["config"] as? [String: Any] else {
             throw UsageProviderError.badResponse(status: 0)

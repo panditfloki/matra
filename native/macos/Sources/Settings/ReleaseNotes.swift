@@ -19,6 +19,14 @@ struct ReleaseNote: Equatable {
 enum ReleaseNotes {
     static var all: [ReleaseNote] {
         [ReleaseNote(
+            version: "1.9.1",
+            headline: "Live usage for Grok Build and Antigravity",
+            changes: [
+                .init(title: "Grok Build", detail: "Turn on Grok Build in AI Sources to read the weekly limit from your signed-in CLI. If Grok Bot shares your plan, you only need Grok Build."),
+                .init(title: "Antigravity", detail: "The default profile now reads five-hour and weekly limits from the Antigravity CLI."),
+                .init(title: "Show what’s left", detail: "In Display, turn on Show remaining instead of used to see the allowance you have left."),
+                .init(title: "Preferences and updates", detail: "Normal launch reads your enabled providers. You choose when to update. By default, automatic installation is off.")
+            ]), ReleaseNote(
             version: "0.2.0",
             headline: "The native Mac app, with a shared cross-platform foundation.",
             changes: [

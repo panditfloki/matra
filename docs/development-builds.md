@@ -1,4 +1,4 @@
-# Development 0.2.0 builds
+# Development builds
 
 The Mac application uses its existing native Swift/AppKit/SwiftUI target. The Rust desktop executable refuses to launch on macOS. Windows and Linux use the Rust/Tauri target in the same repository. No build entry publishes a release or modifies an update feed.
 
@@ -49,7 +49,7 @@ This table applies only to the Rust/Tauri executable. The Mac development build 
 
 | Area | Development behavior |
 | --- | --- |
-| Bundle | `com.dydxfx.matra.mac.development`, `Matra Development.app`, displayed as `Mātrā Development`, version `0.2.0` build `2001` (installed: `com.dydxfx.matra.mac`) |
+| Bundle | `com.dydxfx.matra.mac.development`, `Matra Development.app`, displayed as `Mātrā Development`, version `1.9.1` build `2002` (installed: `com.dydxfx.matra.mac`) |
 | Preferences | The bundle identifier's own defaults domain. XCTest and `MATRA_IN_MEMORY_DEFAULTS=1` use in-memory defaults that never reach `cfprefsd` |
 | App data | `~/Library/Application Support/Matra Development/` (installed: `Matra/`) |
 | Keychain | Services named `com.dydxfx.matra.mac.development.<item>`, account `matra`, including Phone Link pairing secrets (installed: `com.dydxfx.matra.mac.<item>`). Logging uses the same subsystem prefix |

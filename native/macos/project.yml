@@ -11,8 +11,8 @@ settings:
     SWIFT_VERSION: "5.0"
     SWIFT_STRICT_CONCURRENCY: minimal
     # Windows visual baseline, local Mac preview build.
-    MARKETING_VERSION: "1.9.0"
-    CURRENT_PROJECT_VERSION: "1906"
+    MARKETING_VERSION: "1.9.1"
+    CURRENT_PROJECT_VERSION: "1910"
     # Local ad-hoc signing only. Public notarization is separate release work.
     CODE_SIGN_IDENTITY: "-"
     CODE_SIGN_STYLE: Automatic

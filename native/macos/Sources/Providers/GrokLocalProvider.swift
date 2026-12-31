@@ -1,37 +1,47 @@
 import Foundation
-import os
 
-/// Reads Grok Build usage from the same billing endpoint the CLI's `/usage` uses.
-///
-/// The credential is Grok's own `~/.grok/auth.json` session — the CLI's job to
-/// refresh, not this app's. Credits (`?format=credits`) is the weekly Grok
-/// Build allowance, and the only number this endpoint actually states.
+/// Unified Grok Build uses its own session. Only pre-unification clients
+/// need the legacy weekly billing endpoint.
 actor GrokLocalProvider: UsageProvider {
     nonisolated let id = "grok"
-    nonisolated let displayName = "Grok"
+    nonisolated let displayName = "Grok Build"
     nonisolated let glyph = ProviderGlyph.grok
 
     private let creditsURL = URL(string: "https://cli-chat-proxy.grok.com/v1/billing?format=credits")!
     private let session: URLSession
     private let authURL: URL
+    private let cliUsage: QuotaCLI.Reader
 
-    init(session: URLSession = .shared, authURL: URL = GrokCredentials.authURL) {
+    init(session: URLSession = .shared, authURL: URL = GrokCredentials.authURL,
+         cliUsage: @escaping QuotaCLI.Reader = { try await QuotaCLI.grok.read() }) {
+        self.cliUsage = cliUsage
         self.session = session
         self.authURL = authURL
     }
 
     nonisolated var signInRoute: SignInRoute {
-        .command("grok login", name: "Grok", install: URL(string: "https://docs.x.ai/build/overview"))
+        .command("grok login", name: displayName, install: URL(string: "https://docs.grok.com/build"))
     }
 
-    nonisolated func account() -> ProviderAccount? { GrokCredentials.account() }
+    nonisolated func account() -> ProviderAccount? {
+        // A leftover v1 login says nothing about the unified CLI's account.
+        QuotaCLI.grok.executable == nil ? GrokCredentials.account(from: authURL) : nil
+    }
 
     func fetchSnapshot() async throws -> ProviderSnapshot {
+        if let data = try await cliUsage() {
+            let plan = try GrokUsage.Plan.parse(data)
+            let account = ProviderAccount(label: nil, plan: plan.plan, source: "Grok Build CLI",
+                                          manageURL: URL(string: "https://grok.com/dashboard"))
+            return ProviderSnapshot(id: id, displayName: displayName, glyph: glyph,
+                                    fidelity: .official, status: .ok, windows: [plan.window],
+                                    headlineID: "credits", weeklyID: plan.isWeekly ? "credits" : nil,
+                                    readingAccount: account, plan: plan.plan)
+        }
         let credentials = try GrokCredentials.load(from: authURL)
         if credentials.isExpired { throw UsageProviderError.credentialExpired }
 
         let credits = try await body(from: creditsURL, token: credentials.accessToken)
-        Log.usage.debug("grok credits -> \(credits.prefix(400), privacy: .private)")
 
         return ProviderSnapshot(
             id: id,
@@ -41,7 +51,8 @@ actor GrokLocalProvider: UsageProvider {
             status: .ok,
             windows: try GrokUsage.windows(creditsJSON: credits),
             headlineID: "credits",
-            weeklyID: "credits"
+            weeklyID: "credits",
+            readingAccount: GrokCredentials.account(from: authURL)
         )
     }
 

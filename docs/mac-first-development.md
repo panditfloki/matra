@@ -2,7 +2,7 @@
 
 The product reference is the native Mac app, version 1.9.0/build 1906. Its SwiftUI/AppKit screens, notch and window controllers remain the Mac interface. Windows and Linux use the existing Rust/Tauri desktop target in the same repository, with source-derived Mac geometry and behavior.
 
-The development line is **0.2.0**. Its identities, storage, credentials and explicitly installed hooks are separate from 1.9.0. Development builds do not change production update feeds. The native Swift build is the only Mac packaging entry; the Rust desktop executable refuses to launch on macOS.
+The Mac test build is **1.9.1**. Windows and Linux remain on **0.2.0**. Development identities, storage, credentials and explicitly installed hooks are separate from 1.9.0. Development builds do not change production update feeds. The native Swift build is the only Mac packaging entry; the Rust desktop executable refuses to launch on macOS.
 
 ## Shared implementation
 

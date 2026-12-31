@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the existing native Mac application as an isolated 0.2.0 development app.
+"""Build the existing native Mac application as an isolated development app.
 
 All generated state is placed under --workspace. XcodeGen and the pre-resolved
 Swift package cache are explicit inputs. No installed app or update feed changes.
@@ -16,9 +16,23 @@ import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
-VERSION = '0.2.0'
-BUILD = '2001'
+VERSION = '1.9.1'
+BUILD = '2002'
 BUNDLE = 'com.dydxfx.matra.mac.development'
+
+
+def prepare_installer(stage: Path):
+    (stage / 'Applications').symlink_to('/Applications', target_is_directory=True)
+    (stage / 'Read Me.txt').write_text(
+        f'Mātrā {VERSION} for macOS, build {BUILD}\n\n'
+        'Drag Matra Development.app to Applications. Eject the disk image and open the copied app.\n'
+        'This app has separate settings. Your installed Mātrā and its preferences stay in place.\n'
+        'To avoid two notches, quit the installed copy before testing.\n\n'
+        'In Settings > AI Sources, enable Grok Build and Antigravity. If Grok Bot uses the same '
+        'shared plan, leave Grok Bot off. The live weekly reading already includes it.\n'
+        'In Settings > Display, turn on Show remaining instead of used to match T3.\n\n'
+        'Automatic updates are off. This local build is ad hoc signed and has no Apple notarization.\n',
+        encoding='utf-8')
 
 
 def run(command, *, env, cwd, log=None):
@@ -138,9 +152,9 @@ def main():
         stage = paths['artifacts'] / 'dmg-stage'
         stage.mkdir()
         run(['/usr/bin/ditto', app, stage / app.name], env=env, cwd=root)
-        (stage / 'Read Me.txt').write_text('Mātrā 0.2.0 development\n\nRun Matra Development.app from this folder or copy it to a separate development folder.\nIt has separate settings and storage. Your installed Mātrā is unchanged.\nAutomatic updates are disabled for this development channel.\nThis package uses local ad-hoc signing, not Apple notarization.\n')
+        prepare_installer(stage)
         dmg = paths['artifacts'] / (stem + '.dmg')
-        run(['/usr/bin/hdiutil', 'create', '-volname', 'Mātrā Development', '-srcfolder', stage,
+        run(['/usr/bin/hdiutil', 'create', '-volname', f'Mātrā {VERSION}', '-srcfolder', stage,
              '-format', 'UDZO', '-ov', dmg], env=env, cwd=root, log=paths['logs'] / 'dmg.log')
         run(['/usr/bin/hdiutil', 'verify', dmg], env=env, cwd=root)
         outputs.append(dmg)

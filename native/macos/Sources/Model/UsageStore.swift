@@ -297,6 +297,11 @@ final class UsageStore: ObservableObject {
         }
     }
 
+    private func account(for provider: UsageProvider) -> ProviderAccount? {
+        if disconnected.contains(provider.id) { return nil }
+        return lastGood[provider.id]?.snapshot.readingAccount ?? provider.account()
+    }
+
     /// Enough to list the providers in settings without exposing them.
     var providerSummaries: [ProviderSummary] {
         let models = localModelSummaries
@@ -304,7 +309,7 @@ final class UsageStore: ObservableObject {
             let summary = ProviderSummary(kind: provider.kind, id: provider.id, name: provider.displayName,
                             glyph: provider.glyph,
                             customIconFilename: provider.customIconFilename,
-                            account: disconnected.contains(provider.id) ? nil : provider.account(),
+                            account: account(for: provider),
                             signIn: provider.signInRoute,
                             wasRefusedAccess: refusedAccess.contains(provider.id),
                             needsSignInRenewal: needsRenewal.contains(provider.id))
@@ -714,7 +719,7 @@ final class UsageStore: ObservableObject {
 
         // Already holding a usable credential: connecting is the whole job, and
         // throwing up a sign-in window over a signed-in account is just noise.
-        if provider.account() != nil,
+        if account(for: provider) != nil,
            snapshots.first(where: { $0.id == providerID })?.status != .needsAuth,
            !needsRenewal.contains(providerID) {
             refresh(providerID: providerID)
@@ -830,6 +835,7 @@ final class UsageStore: ObservableObject {
             guard acceptsResult(from: provider, generation: generation) else { return nil }
             // Model residency becomes untrue as soon as a server stops. It must
             // never use quota's last-good cache or survive an app relaunch.
+            let accountChanged = lastGood[provider.id]?.snapshot.readingAccount != fresh.readingAccount
             if provider.kind == .usage {
                 lastGood[provider.id] = (fresh, Date())
                 archive.save(lastGood)
@@ -840,7 +846,7 @@ final class UsageStore: ObservableObject {
             // whatever was thought a moment ago. The only way this clears —
             // there is no timer and nothing retries.
             needsRenewal.remove(provider.id)
-            if authStateChanged { providerAccountRevision &+= 1 }
+            if authStateChanged || accountChanged { providerAccountRevision &+= 1 }
             Log.usage.debug("\(provider.id, privacy: .public): \(fresh.windows.count) window(s)")
             return fresh
         } catch {
@@ -900,7 +906,8 @@ final class UsageStore: ObservableObject {
         // and, after an endpoint change, one that came from somewhere we no
         // longer read. So the remembered reading is dropped, not dimmed.
         if Self.supersedesHistory(status) {
-            lastGood[provider.id] = nil
+            let hadAccount = lastGood.removeValue(forKey: provider.id)?.snapshot.readingAccount != nil
+            if hadAccount { providerAccountRevision &+= 1 }
             archive.save(lastGood)
             var empty = Self.placeholder(provider)
             empty.status = status

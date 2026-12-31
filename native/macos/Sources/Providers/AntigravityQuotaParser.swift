@@ -26,6 +26,7 @@ enum AntigravityQuotaParser {
     }
 
     private struct Bucket: Decodable {
+        let id: String?
         let modelId: String?
         let bucketId: String?
         let name: String?
@@ -42,8 +43,10 @@ enum AntigravityQuotaParser {
     }
 
     private struct Group: Decodable {
+        let name: String?
         let displayName: String?
         let buckets: [Bucket]?
+        var title: String? { displayName ?? name }
     }
 
     private struct GroupBody: Decodable {
@@ -56,6 +59,30 @@ enum AntigravityQuotaParser {
         let quotaGroups: [Group]?
         let response: GroupBody?
         let summary: GroupBody?
+    }
+
+    /// agy puts a human-readable string in "response". Its top-level
+    /// "usage" is the command's token count, unrelated to the quota.
+    private struct CLIResponse: Decodable {
+        struct Command: Decodable {
+            let name: String
+            let data: GroupBody
+        }
+        let status: String
+        let command: Command
+    }
+
+    static func cliWindows(_ data: Data) throws -> [LimitWindow] {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        guard let response = try? decoder.decode(CLIResponse.self, from: data),
+              response.status == "SUCCESS", response.command.name == "usage",
+              let groups = response.command.data.groups
+        else { throw UsageProviderError.apiError(L10n.t("Antigravity did not return quota limits")) }
+        let windows = groupedWindows(groups)
+        guard !windows.isEmpty, Set(windows.map(\.id)).count == windows.count
+        else { throw UsageProviderError.apiError(L10n.t("Antigravity did not return quota limits")) }
+        return windows
     }
 
     private struct Candidate {
@@ -81,8 +108,8 @@ enum AntigravityQuotaParser {
 
     private static func groupedWindows(_ groups: [Group]) -> [LimitWindow] {
         let sortedGroups = groups.enumerated().sorted { lhs, rhs in
-            let lhsRank = self.groupRank(lhs.element.displayName)
-            let rhsRank = self.groupRank(rhs.element.displayName)
+            let lhsRank = self.groupRank(lhs.element.title)
+            let rhsRank = self.groupRank(rhs.element.title)
             return lhsRank == rhsRank ? lhs.offset < rhs.offset : lhsRank < rhsRank
         }
         var windows: [LimitWindow] = []
@@ -101,7 +128,7 @@ enum AntigravityQuotaParser {
         return sortedBuckets.compactMap { indexedBucket in
             let bucket = indexedBucket.element
             guard bucket.disabled != true else { return nil }
-            let groupName = group.displayName
+            let groupName = group.title
             let rawID = self.id(for: bucket, group: groupName)
             let reset = bucket.resetTime.flatMap(AntigravityCredentials.parse)
             if let remaining = bucket.fraction, (0...1).contains(remaining) {
@@ -262,7 +289,7 @@ enum AntigravityQuotaParser {
     /// so the ones it is known to send are looked up in the catalog. Any other
     /// name is shown as the server spelled it.
     private static func label(for bucket: Bucket, fallback: String) -> String {
-        var value = bucket.displayName ?? fallback
+        var value = bucket.displayName ?? bucket.name ?? fallback
         if value.hasSuffix(" Remaining") {
             value = String(value.dropLast(" Remaining".count))
         }
@@ -284,7 +311,7 @@ enum AntigravityQuotaParser {
     }
 
     private static func id(for bucket: Bucket, group: String?) -> String {
-        [bucket.bucketId, bucket.modelId, bucket.name, group]
+        [bucket.bucketId, bucket.modelId, bucket.id, bucket.name, group]
             .compactMap { value in
                 guard let value else { return nil }
                 let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)

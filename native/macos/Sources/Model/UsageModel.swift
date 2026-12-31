@@ -340,6 +340,9 @@ struct ProviderSnapshot: Identifiable, Equatable {
     /// Which window the weekly ring draws, when it is switched on. Declared
     /// rather than derived — see `weeklyWindow`.
     var weeklyID: String?
+    /// Source confirmed by this reading, when more than one client can be
+    /// installed. Never archived with the quota history.
+    var readingAccount: ProviderAccount?
     /// Set when something is blocked right now. Deliberately separate from the
     /// windows: it is not a measurement, it is a door being shut.
     var block: UsageBlock?
@@ -573,6 +576,7 @@ struct ProviderSnapshot: Identifiable, Equatable {
             let slug = ClaudeProfile.slug(fromProviderID: id) ?? ""
             return L10n.t("Sign in to Claude Code in ~/.claude-\(slug) to read your usage", locale: locale)
         case "cursor":     return L10n.t("Sign in to Cursor in the editor", locale: locale)
+        case "grok":       return L10n.t("Run grok login to sign in to Grok Build", locale: locale)
         case "grokbot":    return L10n.t("Sign in to Grok Bot in the app", locale: locale)
         case "codex":      return L10n.t("Sign in to Codex to read your usage", locale: locale)
         case "deepseek":   return L10n.t("Sign in to DeepSeek Platform to read your usage", locale: locale)

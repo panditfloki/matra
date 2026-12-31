@@ -1,4 +1,4 @@
-# Building Mātrā 0.2.0 development
+# Building Mātrā development packages
 
 This repository contains the native Mac app, the Windows/Linux desktop adapter, and a shared Rust business library. Mac continues to use its existing SwiftUI/AppKit screens. It does not run the Tauri interface.
 
@@ -12,7 +12,7 @@ See the [platform capability matrix](platform-capabilities.md) for supported beh
 | `shared/notch-reference` | Geometry and timing generated from the Mac source |
 | `scripts/build-development.mjs` | Explicit host-platform build entry |
 
-Development packages are **0.2.0**. They use separate app identities, settings, integration names and local service ports. They do not offer the production update feed or replace an installed 1.9.0 app. A lower development version is not an upgrade for 1.9.0. The root `package.json` version belongs to the separate VS Code extension.
+The macOS test package is **1.9.1** (build **2002**). Windows and Linux remain on **0.2.0**. They use separate app identities, settings, integration names and local service ports. They do not offer the production update feed or replace an installed 1.9.0 app. The root `package.json` version belongs to the separate VS Code extension.
 
 ## Windows and Linux
 

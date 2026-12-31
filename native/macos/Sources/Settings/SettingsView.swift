@@ -1551,7 +1551,7 @@ struct SettingsView: View {
     /// this, sees four blank rings and concludes it is broken — and the
     /// distinction that catches them out is Claude *Code*, not the Claude app.
     static var setupCopy: String {
-        L10n.settingsBranded("Matra reads usage from tools already signed in on this Mac — it never asks for your password. Install and sign in to any of Claude Code (the terminal tool, not the Claude app), Cursor (the editor or cursor-agent), Codex, Antigravity, GLM, Grok CLI, Grok Bot, Higgsfield, OpenCode, Command Code, GitHub Copilot, Kimi Code, Kiro, Amp, Apify, the Kilo CLI or a Gemini API key (via Gemini CLI, OpenCode or Hermes), and its ring appears in the notch.")
+        L10n.settingsBranded("Matra reads usage from tools already signed in on this Mac. It never asks for your password. Install and sign in to any of Claude Code (the terminal tool, not the Claude app), Cursor (legacy editor or cursor-agent), Codex, Antigravity (IDE or agy), GLM, Grok Build (live usage), Grok Bot (saved usage), Higgsfield, OpenCode, Command Code, GitHub Copilot, Kimi Code, Kiro, Amp, Apify, the Kilo CLI or a Gemini API key (via Gemini CLI, OpenCode or Hermes), and its ring appears in the notch.")
     }
 
     /// Said before it happens rather than after. A system dialogue asking to
@@ -2064,6 +2064,20 @@ private struct AccountRow: View {
         VStack(alignment: .leading, spacing: 6) {
             accountDetail
 
+            if provider.id == "grok" {
+                Text(L10n.settings("With The X Subscription (Premium, Super or Ultra), Grok, Grok Bot and Grok Build share one weekly limit in the same workspace."))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if provider.id == "grokbot" {
+                Text(L10n.settings("Grok Bot shows its last saved reading. If you use the same shared plan, enable only Grok Build for live usage."))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if provider.id == "cursor" {
+                Text(L10n.settings("This reads the legacy Cursor plan. For the new plan, enable Grok Build."))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             // Antigravity limit dropdown
             if isConnected, provider.id == AntigravityProfile.defaultID {
                 VStack(alignment: .leading, spacing: 8) {
@@ -2478,9 +2492,11 @@ private struct AccountRow: View {
                     // which providers are connected, and this one has only just
                     // become one of them.
                     didConnect()
-                    // Nothing to open for Claude Code — but then there is no
-                    // account either, so `detail` is already showing what to do.
-                    if provider.localModel == nil { _ = signIn(provider.id) }
+                    // Connecting already schedules a refresh. Let the CLI
+                    // confirm its own session before offering an explicit login.
+                    if provider.localModel == nil, !QuotaCLI.installed(for: provider.id) {
+                        _ = signIn(provider.id)
+                    }
                 } else {
                     if provider.localModel == nil { signOut(provider.id) }
                     preferences.setConnected(false, for: provider.id)
